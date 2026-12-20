@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>emoji chat · 纯表情匿名对话</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <!-- 首页视图 -->
+  <main id="home" class="view active">
+    <header class="top-bar">
+      <div class="online-pill" aria-label="在线人数">
+        <span class="dot"></span>
+        <span id="home-online">0</span> 在线
+      </div>
+      <div class="top-actions">
+        <button id="btn-feedback" class="icon-btn" title="匿名反馈" aria-label="匿名反馈">💬</button>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div class="hero-icon">💬</div>
+      <h1 class="hero-title">emoji chat</h1>
+      <p class="hero-subtitle">无需文字，只用表情，与大江南北的陌生人开启匿名对话。</p>
+      <div class="feature-cards">
+        <div class="f-card"><span>🔒</span><strong>零隐私</strong><small>不记IP不存档</small></div>
+        <div class="f-card"><span>🗺️</span><strong>34 省份</strong><small>随机展示省份</small></div>
+        <div class="f-card"><span>✨</span><strong>纯表情</strong><small>1对1即时匹配</small></div>
+      </div>
+
+      <label class="consent-box">
+        <input type="checkbox" id="consent-check" />
+        <span>我已阅读并同意 <a href="#" data-modal="terms">《用户协议》</a> 和 <a href="#" data-modal="privacy">《隐私政策》</a></span>
+      </label>
+
+      <button id="btn-start" class="primary-btn" disabled>开始聊天</button>
+    </section>
+
+    <footer class="home-footer">
+      <a href="#" data-modal="faq">常见问题</a>
+      <span>·</span>
+      <a href="#" data-modal="terms">用户协议</a>
+      <span>·</span>
+      <a href="#" data-modal="privacy">隐私政策</a>
+    </footer>
+  </main>
+
+  <!-- 聊天视图 -->
+  <section id="chat" class="view">
+    <header class="chat-head">
+      <button id="btn-home" class="home-btn" title="返回首页">
+        <span class="mini-icon">💬</span>
+        <span>emoji chat</span>
+      </button>
+      <div class="chat-head-right">
+        <div class="online-pill small">
+          <span class="dot"></span>
+          <span id="chat-online">0</span> 在线
+        </div>
+        <button id="btn-tips" class="icon-btn" title="使用技巧" aria-label="使用技巧">❓</button>
+        <button id="btn-sound" class="icon-btn" title="提示音开关" aria-pressed="true" aria-label="提示音开关">🔔</button>
+        <button id="btn-share" class="icon-btn" title="生成9:16分享卡片" aria-label="生成分享卡片">📸</button>
+      </div>
+    </header>
+
+    <div id="tips-banner" class="tips-banner hidden">
+      长按表情 → 放大发送 · 长按对方消息 → 添加回应 · 连续点击 → 同行发送
+    </div>
+
+    <div id="log" class="chat-log" aria-live="polite"></div>
+
+    <footer id="dock" class="chat-dock">
+      <div id="disconnected-bar" class="disconnected-bar hidden">
+        <button id="btn-next-stranger" class="primary-btn">匹配下一位</button>
+      </div>
+
+      <div id="palette-wrap" class="palette-wrap">
+        <div class="palette-toolbar">
+          <button id="btn-search-toggle" class="tool-btn" title="搜索表情">🔍</button>
+          <div id="category-tabs" class="category-tabs"></div>
+          <button id="btn-next" class="next-btn">下一个</button>
+        </div>
+        <div id="search-bar" class="search-bar hidden">
+          <input type="text" id="emoji-search" placeholder="搜索表情关键词（如：开心、猫、面条、心）..." />
+          <button id="btn-search-clear" class="tool-btn">✕</button>
+        </div>
+        <div id="emoji-grid" class="emoji-grid"></div>
+      </div>
+    </footer>
+  </section>
+
+  <!-- 回应选择器 -->
+  <div id="react-popover" class="react-popover hidden">
+    <button data-emoji="❤️">❤️</button>
+    <button data-emoji="😂">😂</button>
+    <button data-emoji="👍">👍</button>
+    <button data-emoji="😮">😮</button>
+    <button data-emoji="😢">😢</button>
+    <button data-emoji="🔥">🔥</button>
+  </div>
+
+  <!-- 通用弹窗 -->
+  <div id="modal-overlay" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modal-title">标题</h2>
+        <button id="modal-close" class="icon-btn">✕</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- 反馈弹窗 -->
+  <div id="feedback-overlay" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>匿名反馈</h2>
+        <button id="feedback-close" class="icon-btn">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="muted">完全匿名 · 不记录IP与设备信息 · 无需回复</p>
+        <textarea id="feedback-text" maxlength="500" rows="4" placeholder="请输入您的建议或遇到的问题（最多500字）..."></textarea>
+        <div class="modal-actions">
+          <span id="feedback-status" class="muted"></span>
+          <button id="feedback-send" class="primary-btn small">发送</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 分享卡片弹窗 -->
+  <div id="share-overlay" class="modal-overlay hidden">
+    <div class="modal-card share-modal">
+      <div class="modal-header">
+        <h2>9:16 分享卡片（本地生成）</h2>
+        <button id="share-close" class="icon-btn">✕</button>
+      </div>
+      <div class="modal-body share-body">
+        <p class="muted">图片完全在您的设备本地生成，不会上传至任何服务器。</p>
+        <canvas id="share-canvas" width="540" height="960"></canvas>
+        <div class="modal-actions">
+          <button id="share-download" class="primary-btn small">保存图片</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
